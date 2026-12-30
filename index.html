@@ -322,6 +322,8 @@
 
         <div class="button-group">
           <button id="demoBtn">Load Benchmark Schema</button>
+          <button id="saveSchemaBtn">Save Schema</button>
+          <button id="exportSqlBtn">Export .sql</button>
           <button id="clearBtn">Clear</button>
         </div>
 
@@ -350,7 +352,7 @@
 <script>
 const $ = id => document.getElementById(id);
 
-// Key storage
+// Key storage + saved custom DDL schema
 window.addEventListener('DOMContentLoaded', () => {
   const stored = localStorage.getItem('schemaforge_gemini_key');
   if (stored) {
@@ -358,6 +360,31 @@ window.addEventListener('DOMContentLoaded', () => {
     $('keyLabel').textContent = "Key configured";
     $('keyLabel').style.color = "var(--success)";
   }
+  const savedSchema = localStorage.getItem('schemaforge_saved_ddl');
+  const savedPrompt = localStorage.getItem('schemaforge_saved_prompt');
+  if (savedSchema) $('schemaInput').value = savedSchema;
+  if (savedPrompt) $('queryPrompt').value = savedPrompt;
+});
+
+$('saveSchemaBtn').addEventListener('click', () => {
+  const s = $('schemaInput').value.trim();
+  const p = $('queryPrompt').value.trim();
+  if (!s) return;
+  localStorage.setItem('schemaforge_saved_ddl', s);
+  if (p) localStorage.setItem('schemaforge_saved_prompt', p);
+  $('engineStatus').textContent = "Schema Saved Locally";
+});
+
+$('exportSqlBtn').addEventListener('click', () => {
+  const sql = lastAnalysis?.sql || lastAnalysis?.result?.sql || $('schemaInput').value.trim();
+  if (!sql) return;
+  const blob = new Blob([sql + '\n'], { type: "text/sql;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "schemaforge-query.sql";
+  a.click();
+  URL.revokeObjectURL(url);
 });
 
 $('saveKey').addEventListener('click', () => {
