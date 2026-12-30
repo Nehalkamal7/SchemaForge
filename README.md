@@ -14,11 +14,11 @@ SchemaForge translates natural language business inquiries into optimized, ANSI-
    - Unbounded scans (missing `LIMIT` or aggregate filters).
    - Wildcard projection risks (`SELECT *` invalidating index covers).
    - Unconstrained joins (Cartesian product detection).
-3. **Execution Profiling (Gemini 3.8 Flash):** Computes query complexity, explains execution strategy, and provides concrete compound index recommendations.
+3. **Execution Profiling (Gemini 2.5 Flash):** Computes query complexity, explains execution strategy, and provides concrete compound index recommendations.
 
 ## Tech Stack
 - Modern Responsive Web Engine (Pure JavaScript / HTML5 / CSS3)
-- Gemini 3.8 Flash Structured JSON Outputs
+- Gemini 2.5 Flash Structured JSON Outputs
 - Deployed on Hugging Face Spaces
 
 ## Live Demo

@@ -414,7 +414,7 @@ Return strictly a JSON object with these exact keys without markdown fences:
 - "explanation": brief explanation of why this query strategy was chosen (joins, aggregations, filtering order)`;
 
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${key}`, {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -427,8 +427,10 @@ Return strictly a JSON object with these exact keys without markdown fences:
 
     const data = await res.json();
     if (data.error) throw new Error(data.error.message);
-
-    const result = JSON.parse(data.candidates[0].content.parts[0].text);
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!rawText) throw new Error("Empty response from Gemini API.");
+    const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+    const result = JSON.parse(cleaned);
     const lintResults = runLocalLint(result.sql);
 
     lastAnalysis = { result, lintResults };
@@ -443,7 +445,7 @@ Return strictly a JSON object with these exact keys without markdown fences:
         <div class="heuristics-title">Static Performance Checks</div>
         ${lintResults.map(chk => `
           <div class="check-item ${chk.status === 'pass' ? 'check-pass' : 'check-warn'}">
-            [${chk.status.toUpperCase()}]${escape(chk.msg)}
+            [${chk.status.toUpperCase()}] ${escape(chk.msg)}
           </div>
         `).join('')}
       </div>
@@ -483,8 +485,9 @@ $('clearBtn').addEventListener('click', () => {$('schemaInput').value = '';
 $('exportBtn').addEventListener('click', () => {
   if (!lastAnalysis) return;
   const blob = new Blob([JSON.stringify({ project: "SchemaForge", ...lastAnalysis }, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = "schemaforge-plan.json";
   a.click();
   URL.revokeObjectURL(url);
